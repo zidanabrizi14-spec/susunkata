@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>ترتيب الكلمات</title>
+  <style>
+    body {
+      font-family: "Amiri", Arial, sans-serif;
+      background: #ccffcc; /* hijau muda */
+      padding: 30px;
+    }
+    h2 { margin-bottom: 15px; text-align: center; }
+    #word-bank {
+      min-height: 60px;
+      padding: 10px;
+      border: 2px dashed #666;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .word {
+      display: inline-block;
+      margin: 5px;
+      padding: 10px 14px;
+      background: #2563eb;
+      color: white;
+      border-radius: 6px;
+      cursor: grab;
+      user-select: none;
+      font-size: 22px;
+    }
+    #answer-area {
+      width: 100%;
+      height: 100px;
+      border: 2px dashed #666;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+      font-size: 22px;
+      margin-bottom: 15px;
+      direction: rtl;
+    }
+    .btn {
+      padding: 10px 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn-primary { background: #16a34a; color: white; }
+    .btn-secondary { background: #e11d48; color: white; }
+    .feedback {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      display: none;
+      text-align: center;
+    }
+    .correct { background: #dcfce7; color: #166534; border:1px solid #86efac; }
+    .wrong { background: #fee2e2; color: #991b1b; border:1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+  <h2>رتب الكلمات لتكوين جملة صحيحة</h2>
+  <p style="text-align:center">اسحب الكلمات إلى المربع أدناه:</p>
+
+  <div id="word-bank"></div>
+
+  <textarea id="answer-area" placeholder="ضع الكلمات هنا..." readonly></textarea>
+
+  <div style="text-align:center">
+    <button class="btn btn-primary" onclick="checkResult()">النتيجة</button>
+    <button class="btn btn-secondary" onclick="resetGame()">إعادة</button>
+  </div>
+
+  <div id="feedback" class="feedback"></div>
+
+  <script>
+    const correctAnswer = "انا-اذهب-الى-السوق";
+    let words = ["انا", "اذهب", "الى", "السوق"];
+
+    // Fungsi acak kata
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Render word bank
+    function renderWords() {
+      const bank = document.getElementById("word-bank");
+      bank.innerHTML = "";
+      words.forEach((word, index) => {
+        const span = document.createElement("span");
+        span.textContent = word;
+        span.className = "word";
+        span.setAttribute("draggable", "true");
+        span.ondragstart = (e) => {
+          e.dataTransfer.setData("text/plain", index);
+        };
+        bank.appendChild(span);
+      });
+    }
+
+    // Drop di textarea
+    function allowDrop(e) {
+      e.preventDefault();
+    }
+
+    function dropWord(e) {
+      e.preventDefault();
+      const index = e.dataTransfer.getData("text/plain");
+      if (index !== "") {
+        const word = words[index];
+        words.splice(index, 1); // hapus dari word bank
+        renderWords();
+        const output = document.getElementById("answer-area");
+        output.value = output.value === "" ? word : output.value + "-" + word;
+      }
+    }
+
+    // Cek jawaban
+    function checkResult() {
+      const output = document.getElementById("answer-area").value.trim();
+      const feedback = document.getElementById("feedback");
+      if (output === correctAnswer) {
+        feedback.textContent = "Hebat. Jawaban anda benar";
+        feedback.className = "feedback correct";
+      } else {
+        feedback.textContent = "Maaf, jawaban anda salah. Ulangi lagi";
+        feedback.className = "feedback wrong";
+      }
+      feedback.style.display = "block";
+    }
+
+    // Reset permainan
+    function resetGame() {
+      words = ["انا", "اذهب", "الى", "السوق"];
+      shuffle(words);
+      renderWords();
+      document.getElementById("answer-area").value = "";
+      document.getElementById("feedback").style.display = "none";
+    }
+
+    // Event drop
+    document.getElementById("answer-area").addEventListener("dragover", allowDrop);
+    document.getElementById("answer-area").addEventListener("drop", dropWord);
+
+    // Inisialisasi
+    resetGame();
+  </script>
+</body>
+</html>
